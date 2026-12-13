@@ -116,6 +116,20 @@ export interface EnvData {
     mediaLocation?: string;
   };
 
+  remoteStorage: {
+    enabled: boolean;
+    endpoint?: string;
+    presignEndpoint?: string;
+    region: string;
+    bucket: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    prefix: string;
+    localRetentionDays: number;
+    presignTtlSeconds: number;
+    forcePathStyle: boolean;
+  };
+
   workers: ImmichWorker[];
 
   plugins: {
@@ -394,6 +408,20 @@ const getEnv = (): EnvData => {
     storage: {
       ignoreMountCheckErrors: !!dto.IMMICH_IGNORE_MOUNT_CHECK_ERRORS,
       mediaLocation: dto.IMMICH_MEDIA_LOCATION,
+    },
+
+    remoteStorage: {
+      enabled: !!(dto.IMMICH_S3_BUCKET && dto.IMMICH_S3_ACCESS_KEY_ID && dto.IMMICH_S3_SECRET_ACCESS_KEY),
+      endpoint: dto.IMMICH_S3_ENDPOINT,
+      presignEndpoint: dto.IMMICH_S3_PRESIGN_ENDPOINT,
+      region: dto.IMMICH_S3_REGION || 'us-east-1',
+      bucket: dto.IMMICH_S3_BUCKET || '',
+      accessKeyId: dto.IMMICH_S3_ACCESS_KEY_ID || '',
+      secretAccessKey: dto.IMMICH_S3_SECRET_ACCESS_KEY || '',
+      prefix: (dto.IMMICH_S3_PREFIX ?? 'immich').replaceAll(/^\/+|\/+$/g, ''),
+      localRetentionDays: dto.IMMICH_S3_LOCAL_RETENTION_DAYS ?? 30,
+      presignTtlSeconds: dto.IMMICH_S3_PRESIGN_TTL_SECONDS ?? 3600,
+      forcePathStyle: dto.IMMICH_S3_FORCE_PATH_STYLE ?? false,
     },
 
     telemetry: {

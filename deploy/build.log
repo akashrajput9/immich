@@ -1,0 +1,953 @@
+== immich-machine-learning attempt 1
+ Image immich-machine-learning-custom:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 662B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 8.81kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim-trixie@sha256:cf50a4f6ac4f026458b08d5222023d700ac806410dff5e9ca8728fa44f2b850f
+#3 DONE 0.1s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.8.15@sha256:a5727064a0de127bdb7c9d3c1383f3a9ac307d9f2d8a391edc7896c54289ced0
+#4 DONE 0.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 58B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 2.04kB done
+#6 DONE 0.0s
+
+#7 [builder-cpu 1/1] FROM docker.io/library/python:3.13-slim-trixie@sha256:cf50a4f6ac4f026458b08d5222023d700ac806410dff5e9ca8728fa44f2b850f
+#7 resolve docker.io/library/python:3.13-slim-trixie@sha256:cf50a4f6ac4f026458b08d5222023d700ac806410dff5e9ca8728fa44f2b850f 0.1s done
+#7 DONE 0.1s
+
+#8 FROM ghcr.io/astral-sh/uv:0.8.15@sha256:a5727064a0de127bdb7c9d3c1383f3a9ac307d9f2d8a391edc7896c54289ced0
+#8 resolve ghcr.io/astral-sh/uv:0.8.15@sha256:a5727064a0de127bdb7c9d3c1383f3a9ac307d9f2d8a391edc7896c54289ced0 0.1s done
+#8 DONE 0.1s
+
+#9 [builder 1/3] RUN apt-get update && apt-get install -y --no-install-recommends g++ git
+#9 CACHED
+
+#10 [mimalloc 2/2] RUN echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list &&     apt-get update &&     apt-get install -y --no-install-recommends libmimalloc3/trixie-backports &&     cp /usr/lib/*-linux-gnu/libmimalloc.so.3 /libmimalloc.so
+#10 CACHED
+
+#11 [prod 1/7] COPY --from=mimalloc /libmimalloc.so /usr/lib/libmimalloc.so
+#11 CACHED
+
+#12 [prod 2/7] RUN apt-get update &&     apt-get install -y --no-install-recommends tini ccache libgomp1 &&     apt-get autoremove -yqq &&     apt-get clean &&     rm -rf /var/lib/apt/lists/* &&     case "cpu" in openvino|rocm);; *) echo /usr/lib/libmimalloc.so > /etc/ld.so.preload;; esac
+#12 CACHED
+
+#13 [prod 3/7] WORKDIR /usr/src
+#13 CACHED
+
+#14 [builder 2/3] COPY --from=ghcr.io/astral-sh/uv:0.8.15@sha256:a5727064a0de127bdb7c9d3c1383f3a9ac307d9f2d8a391edc7896c54289ced0 /uv /uvx /bin/
+#14 CACHED
+
+#15 [prod 4/7] RUN echo "hard core 0" >> /etc/security/limits.conf &&     echo "fs.suid_dumpable 0" >> /etc/sysctl.conf &&     echo 'ulimit -S -c 0 > /dev/null 2>&1' >> /etc/profile
+#15 CACHED
+
+#16 [builder 3/3] RUN --mount=type=cache,target=/root/.cache/uv     --mount=type=bind,source=uv.lock,target=uv.lock     --mount=type=bind,source=pyproject.toml,target=pyproject.toml     uv sync --frozen --extra cpu --no-dev --no-editable --no-install-project --compile-bytecode --no-progress --active --link-mode copy &&     if [ "cpu" = "openvino" ]; then uv pip install --no-deps /opt/onnxruntime_openvino-*.whl; fi
+#16 0.305 Using CPython 3.13.16 interpreter at: /usr/local/bin/python3
+#16 0.306 Creating virtual environment at: /opt/venv
+#16 0.333    Building watchfiles==0.21.0
+#16 0.827 Downloading opencv-python-headless (59.1MiB)
+#16 120.8       Built watchfiles==0.21.0
+#16 123.0  Downloading opencv-python-headless
+#16 123.0 Prepared 2 packages in 2m 02s
+#16 125.1 Installed 64 packages in 2.13s
+#16 132.6 Bytecode compiled 5076 files in 7.55s
+#16 132.7  + annotated-doc==0.0.4
+#16 132.7  + annotated-types==0.7.0
+#16 132.7  + antlr4-python3-runtime==4.9.3
+#16 132.7  + anyio==4.2.0
+#16 132.7  + certifi==2026.10.19
+#16 132.7  + charset-normalizer==3.3.2
+#16 132.7  + click==8.5.0
+#16 132.7  + colorlog==6.9.0
+#16 132.7  + fastapi==0.162.0
+#16 132.7  + filelock==3.20.1
+#16 132.7  + flatbuffers==23.5.26
+#16 132.7  + fsspec==2023.12.2
+#16 132.7  + gunicorn==26.2.0
+#16 132.7  + h11==0.16.0
+#16 132.7  + hf-xet==1.6.0
+#16 132.7  + httpcore==1.0.9
+#16 132.7  + httptools==0.8.0
+#16 132.7  + httpx==0.28.1
+#16 132.7  + huggingface-hub==1.33.0
+#16 132.7  + idna==3.11
+#16 132.7  + immich-model==0.2.0 (from git+https://github.com/immich-app/ml-models.git@a1eeff2c2118d76067efecf4cc4630998eac519a)
+#16 132.7  + markdown-it-py==3.0.0
+#16 132.7  + mdurl==0.1.2
+#16 132.7  + ml-dtypes==0.5.4
+#16 132.7  + mpmath==1.3.0
+#16 132.7  + numpy==2.5.4
+#16 132.7  + omegaconf==2.3.0
+#16 132.7  + onnx==1.23.2
+#16 132.7  + onnx-ir==1.0.0
+#16 132.7  + onnxruntime==1.31.0
+#16 132.7  + onnxscript==0.7.2
+#16 132.7  + opencv-python-headless==4.14.0.94
+#16 132.7  + opentelemetry-api==1.45.1
+#16 132.7  + orjson==3.13.0
+#16 132.7  + packaging==23.2
+#16 132.7  + pillow==13.0.0
+#16 132.7  + pillow-jxl-plugin==1.3.8
+#16 132.7  + protobuf==6.33.2
+#16 132.7  + pyclipper==1.3.0.post6
+#16 132.7  + pydantic==2.14.1
+#16 132.7  + pydantic-core==2.50.1
+#16 132.7  + pydantic-settings==2.16.1
+#16 132.7  + pygments==2.17.2
+#16 132.7  + python-dotenv==1.2.4
+#16 132.7  + python-multipart==0.0.32
+#16 132.7  + pyyaml==6.0.2
+#16 132.7  + rapidocr==3.10.0
+#16 132.7  + requests==2.34.2
+#16 132.7  + rich==15.0.0
+#16 132.7  + safetensors==0.7.0
+#16 132.7  + shapely==2.1.1
+#16 132.7  + six==1.16.0
+#16 132.7  + sniffio==1.3.0
+#16 132.7  + starlette==0.50.0
+#16 132.7  + sympy==1.14.0
+#16 132.7  + tokenizers==0.23.3
+#16 132.7  + tqdm==4.66.3
+#16 132.7  + typing-extensions==4.16.0
+#16 132.7  + typing-inspection==0.4.4
+#16 132.7  + urllib3==2.6.2
+#16 132.7  + uvicorn==0.54.0
+#16 132.7  + uvloop==0.22.1
+#16 132.7  + watchfiles==0.21.0
+#16 132.7  + websockets==17.2
+#16 DONE 133.8s
+
+#17 [prod 5/7] COPY --from=builder /opt/venv /opt/venv
+#17 DONE 4.1s
+
+#18 [prod 6/7] COPY scripts/healthcheck.py .
+#18 DONE 0.3s
+
+#19 [prod 7/7] COPY immich_ml immich_ml
+#19 DONE 0.1s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 34.3s done
+#20 exporting manifest sha256:06388ecbec1a37d781ce6ff1b5956d91e4c546db07ce7cc2b56b95062c5eff72 0.0s done
+#20 exporting config sha256:6a37e58db627d08c0b6578625350049624566c674912abcc3291355415fca5e3 0.0s done
+#20 exporting attestation manifest sha256:2ee11d932a44bea7f188e1cc6ec004f5ca419f091fba738032a5d0af0d3360e7 0.0s done
+#20 exporting manifest list sha256:e4edf2fedc750f82623d827a8517ead108b07e005cfed69be04e5f495bba8527 0.0s done
+#20 naming to docker.io/library/immich-machine-learning-custom:latest
+#20 naming to docker.io/library/immich-machine-learning-custom:latest done
+#20 unpacking to docker.io/library/immich-machine-learning-custom:latest
+#20 unpacking to docker.io/library/immich-machine-learning-custom:latest 7.4s done
+#20 DONE 41.9s
+
+#21 resolving provenance for metadata file
+#21 DONE 0.0s
+ Image immich-machine-learning-custom:latest Built 
+== immich-machine-learning OK
+== immich-server attempt 1
+ Image immich-server-custom:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 5.18kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4
+#3 DONE 0.1s
+
+#4 [internal] load metadata for ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be
+#4 DONE 0.1s
+
+#5 [internal] load metadata for ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d
+#5 DONE 0.1s
+
+#6 [internal] load metadata for ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#6 DONE 0.1s
+
+#7 [internal] load metadata for ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184
+#7 DONE 0.1s
+
+#8 [internal] load .dockerignore
+#8 transferring context: 429B done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 DONE 0.0s
+
+#10 FROM ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184
+#10 resolve ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184 0.1s done
+#10 CACHED
+
+#11 [stage-7  1/12] FROM ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d
+#11 resolve ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d 0.1s done
+#11 DONE 0.1s
+
+#12 [builder 1/4] FROM ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4
+#12 resolve ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4 0.1s done
+#12 DONE 0.1s
+
+#13 [stage-7  2/12] WORKDIR /usr/src/app
+#13 CACHED
+
+#14 FROM ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#14 resolve ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24 0.1s done
+#14 CACHED
+
+#15 FROM ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be
+#15 resolve ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be 0.1s done
+#15 CACHED
+
+#9 [internal] load build context
+#9 transferring context: 331.02kB 0.1s done
+#9 DONE 0.1s
+
+#16 [sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk install --frozen-lockfile
+#16 CACHED
+
+#17 [sdk 3/4] COPY ./packages/sdk ./packages/sdk/
+#17 CACHED
+
+#18 [sdk 1/4] COPY ./packages/sdk/package.json ./packages/sdk/package.json
+#18 CACHED
+
+#19 [sdk 4/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk build
+#19 CACHED
+
+#20 [builder 2/4] RUN npm install --global corepack@latest &&   corepack enable pnpm &&   pnpm config set store-dir "/buildcache/pnpm-store"
+#20 CACHED
+
+#21 [builder 3/4] WORKDIR /usr/src/app
+#21 CACHED
+
+#22 [builder 4/4] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
+#22 CACHED
+
+#23 [web 1/5] COPY ./web/package.json ./web/package.json
+#23 CACHED
+
+#24 [plugin-sdk 1/4] COPY ./packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
+#24 CACHED
+
+#25 [plugin-sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
+#25 ...
+
+#26 [cli 1/4] COPY ./packages/cli/package.json ./packages/cli/package.json
+#26 CACHED
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 1.220 ✓ Lockfile passes supply-chain policies (verified 5m ago)
+#27 1.221 Lockfile is up to date, resolution step is skipped
+#27 2.226 Progress: resolved 223, reused 223, downloaded 0, added 216
+#27 3.228 Progress: resolved 314, reused 314, downloaded 0, added 309
+#27 5.329 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 0.00 B/8.30 MB
+#27 6.579 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 17.03 kB/8.30 MB
+#27 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 1.288 ✓ Lockfile passes supply-chain policies (verified 5m ago)
+#28 1.288 Lockfile is up to date, resolution step is skipped
+#28 2.287 Progress: resolved 118, reused 118, downloaded 0, added 111
+#28 3.293 Progress: resolved 227, reused 227, downloaded 0, added 220
+#28 4.442 Progress: resolved 329, reused 329, downloaded 0, added 322
+#28 5.445 Progress: resolved 365, reused 365, downloaded 0, added 358
+#28 6.501 Progress: resolved 408, reused 408, downloaded 0, added 401
+#28 7.514 Progress: resolved 570, reused 570, downloaded 0, added 563
+#28 8.797 Downloading hls.js@1.7.3: 0.00 B/8.00 MB
+#28 8.894 Downloading three@0.185.1: 0.00 B/5.32 MB
+#28 8.912 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 0.00 B/8.30 MB
+#28 8.998 Downloading simple-icons@16.35.0: 0.00 B/6.51 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 9.891 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 18.40 kB/8.30 MB
+#27 ...
+
+#25 [plugin-sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
+#25 1.257 ✓ Lockfile passes supply-chain policies (verified 5m ago)
+#25 1.257 Lockfile is up to date, resolution step is skipped
+#25 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 10.25 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 36.33 kB/8.30 MB
+#28 10.37 Downloading @img/sharp-libvips-linux-x64@1.3.4: 0.00 B/8.21 MB
+#28 11.77 Downloading hls.js@1.7.3: 36.34 kB/8.00 MB
+#28 13.04 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 111.76 kB/8.30 MB
+#28 14.02 Downloading maplibre-gl@6.15.0: 0.00 B/6.16 MB
+#28 15.04 Downloading simple-icons@16.35.0: 254.45 kB/6.51 MB
+#28 16.12 Downloading simple-icons@16.35.0: 434.67 kB/6.51 MB
+#28 17.32 Downloading hls.js@1.7.3: 331.53 kB/8.00 MB
+#28 18.52 Downloading simple-icons@16.35.0: 548.30 kB/6.51 MB
+#28 19.56 Downloading simple-icons@16.35.0: 597.45 kB/6.51 MB
+#28 20.89 Downloading maplibre-gl@6.15.0: 491.52 kB/6.16 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 11.62 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 61.01 kB/8.30 MB
+#27 13.65 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 149.82 kB/8.30 MB
+#27 15.46 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 287.22 kB/8.30 MB
+#27 16.73 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 384.46 kB/8.30 MB
+#27 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 21.90 Downloading maplibre-gl@6.15.0: 606.20 kB/6.16 MB
+#28 22.95 Downloading maplibre-gl@6.15.0: 638.97 kB/6.16 MB
+#28 23.00 [WARN] Tarball download average speed 41 KiB/s (size 557 KiB) is below 50 KiB/s: https://registry.npmjs.org/rollup/-/rollup-4.62.0.tgz (GET)
+#28 24.27 Downloading hls.js@1.7.3: 744.83 kB/8.00 MB
+#28 25.44 Downloading maplibre-gl@6.15.0: 720.89 kB/6.16 MB
+#28 26.54 Downloading simple-icons@16.35.0: 818.88 kB/6.51 MB
+#28 27.86 Downloading maplibre-gl@6.15.0: 884.73 kB/6.16 MB
+#28 28.91 Downloading hls.js@1.7.3: 990.59 kB/8.00 MB
+#28 30.12 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 302.54 kB/8.30 MB
+#28 31.21 Downloading maplibre-gl@6.15.0: 999.42 kB/6.16 MB
+#28 32.25 Downloading @img/sharp-libvips-linux-x64@1.3.4: 449.99 kB/8.21 MB
+#28 33.45 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 318.92 kB/8.30 MB
+#28 34.52 Downloading three@0.185.1: 474.29 kB/5.32 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 25.04 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 433.61 kB/8.30 MB
+#27 26.09 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 466.38 kB/8.30 MB
+#27 27.52 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 548.30 kB/8.30 MB
+#27 28.78 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 613.83 kB/8.30 MB
+#27 29.96 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 712.14 kB/8.30 MB
+#27 31.08 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 925.03 kB/8.30 MB
+#27 32.88 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.03 MB/8.30 MB
+#27 34.08 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.10 MB/8.30 MB
+#27 35.23 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.13 MB/8.30 MB
+#27 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 35.48 [WARN] Tarball download average speed 46 KiB/s (size 1232 KiB) is below 50 KiB/s: https://registry.npmjs.org/@tailwindcss/oxide-linux-x64-gnu/-/oxide-linux-x64-gnu-4.3.3.tgz (GET)
+#28 36.93 Downloading @img/sharp-libvips-linux-x64@1.3.4: 531.91 kB/8.21 MB
+#28 38.04 Downloading three@0.185.1: 773.80 kB/5.32 MB
+#28 39.08 Downloading maplibre-gl@6.15.0: 1.39 MB/6.16 MB
+#28 40.12 Downloading hls.js@1.7.3: 1.23 MB/8.00 MB
+#28 41.13 Downloading hls.js@1.7.3: 1.41 MB/8.00 MB
+#28 42.27 Downloading three@0.185.1: 970.41 kB/5.32 MB
+#28 43.61 [WARN] Tarball download average speed 43 KiB/s (size 1492 KiB) is below 50 KiB/s: https://registry.npmjs.org/@maplibre/maplibre-gl-style-spec/-/maplibre-gl-style-spec-26.4.4.tgz (GET)
+#28 44.66 Downloading hls.js@1.7.3: 1.74 MB/8.00 MB
+#28 45.70 Downloading @img/sharp-libvips-linux-x64@1.3.4: 646.60 kB/8.21 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 36.75 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.20 MB/8.30 MB
+#27 38.77 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.25 MB/8.30 MB
+#27 40.39 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.29 MB/8.30 MB
+#27 41.42 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.32 MB/8.30 MB
+#27 42.86 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.35 MB/8.30 MB
+#27 43.95 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.53 MB/8.30 MB
+#27 46.46 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.62 MB/8.30 MB
+#27 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 46.99 Downloading maplibre-gl@6.15.0: 1.94 MB/6.16 MB
+#28 47.11 [WARN] Tarball download average speed 38 KiB/s (size 1462 KiB) is below 50 KiB/s: https://registry.npmjs.org/dom-to-image/-/dom-to-image-2.6.0.tgz (GET)
+#28 47.36 [WARN] Tarball download average speed 23 KiB/s (size 886 KiB) is below 50 KiB/s: https://registry.npmjs.org/@rollup/rollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.62.0.tgz (GET)
+#28 48.49 Downloading simple-icons@16.35.0: 1.94 MB/6.51 MB
+#28 49.58 Downloading simple-icons@16.35.0: 2.11 MB/6.51 MB
+#28 50.61 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 433.61 kB/8.30 MB
+#28 51.61 Downloading three@0.185.1: 1.57 MB/5.32 MB
+#28 52.67 Downloading three@0.185.1: 1.67 MB/5.32 MB
+#28 53.70 Downloading simple-icons@16.35.0: 2.57 MB/6.51 MB
+#28 54.85 Downloading three@0.185.1: 1.90 MB/5.32 MB
+#28 55.98 Downloading maplibre-gl@6.15.0: 2.79 MB/6.16 MB
+#28 57.29 Downloading simple-icons@16.35.0: 2.83 MB/6.51 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 47.53 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.71 MB/8.30 MB
+#27 48.65 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.81 MB/8.30 MB
+#27 50.54 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 1.89 MB/8.30 MB
+#27 52.04 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 2.07 MB/8.30 MB
+#27 53.21 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 2.17 MB/8.30 MB
+#27 54.68 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 2.29 MB/8.30 MB
+#27 55.90 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 2.63 MB/8.30 MB
+#27 56.96 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 2.80 MB/8.30 MB
+#27 58.04 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 3.00 MB/8.30 MB
+#27 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 58.30 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 548.30 kB/8.30 MB
+#28 59.64 Downloading simple-icons@16.35.0: 3.03 MB/6.51 MB
+#28 60.80 Downloading three@0.185.1: 2.35 MB/5.32 MB
+#28 61.98 Downloading simple-icons@16.35.0: 3.30 MB/6.51 MB
+#28 63.35 Downloading maplibre-gl@6.15.0: 3.58 MB/6.16 MB
+#28 64.36 Downloading three@0.185.1: 2.45 MB/5.32 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 59.29 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 3.08 MB/8.30 MB
+#27 60.36 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 3.26 MB/8.30 MB
+#27 61.62 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 3.49 MB/8.30 MB
+#27 63.10 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 3.65 MB/8.30 MB
+#27 64.82 Downloading @rolldown/binding-linux-x64-gnu@1.2.15: 3.90 MB/8.30 MB
+#27 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 93.45 [WARN] GET https://registry.npmjs.org/simple-icons/-/simple-icons-16.35.0.tgz error (Failed to fetch https://registry.npmjs.org/simple-icons/-/simple-icons-16.35.0.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 93.45 Will retry in 10s. 1 retries left.
+#28 94.48 [WARN] GET https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz error (Failed to fetch https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 94.48 Will retry in 10s. 1 retries left.
+#28 94.99 [WARN] GET https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.32.0.tgz error (Failed to fetch https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.32.0.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 94.99 Will retry in 10s. 1 retries left.
+#28 95.50 [WARN] GET https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz error (Failed to fetch https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 95.50 Will retry in 10s. 1 retries left.
+#28 95.51 [WARN] GET https://registry.npmjs.org/@lingui/native-tools-linux-x64-gnu/-/native-tools-linux-x64-gnu-0.1.6.tgz error (Failed to fetch https://registry.npmjs.org/@lingui/native-tools-linux-x64-gnu/-/native-tools-linux-x64-gnu-0.1.6.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 95.51 Will retry in 10s. 1 retries left.
+#28 95.51 [WARN] GET https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz error (Failed to fetch https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 95.51 Will retry in 10s. 1 retries left.
+#28 95.51 [WARN] GET https://registry.npmjs.org/three/-/three-0.185.1.tgz error (Failed to fetch https://registry.npmjs.org/three/-/three-0.185.1.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 95.51 Will retry in 10s. 1 retries left.
+#28 96.01 [WARN] GET https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz error (Failed to fetch https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 96.01 Will retry in 10s. 1 retries left.
+#28 96.01 [WARN] GET https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-6.15.0.tgz error (Failed to fetch https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-6.15.0.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 96.01 Will retry in 10s. 1 retries left.
+#28 96.01 [WARN] GET https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz error (Failed to fetch https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 96.01 Will retry in 10s. 1 retries left.
+#28 96.01 [WARN] GET https://registry.npmjs.org/hls.js/-/hls.js-1.7.3.tgz error (Failed to fetch https://registry.npmjs.org/hls.js/-/hls.js-1.7.3.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 96.01 Will retry in 10s. 1 retries left.
+#28 96.01 [WARN] GET https://registry.npmjs.org/fabric/-/fabric-7.4.0.tgz error (Failed to fetch https://registry.npmjs.org/fabric/-/fabric-7.4.0.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 96.02 Will retry in 10s. 1 retries left.
+#28 96.02 [WARN] GET https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.15.tgz error (Failed to fetch https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.15.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#28 96.02 Will retry in 10s. 1 retries left.
+#28 103.5 Downloading simple-icons@16.35.0: 613.00 B/6.51 MB
+#28 104.5 Downloading simple-icons@16.35.0: 392.37 kB/6.51 MB
+#28 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 94.45 [WARN] GET https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz error (Failed to fetch https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#27 94.45 Will retry in 10s. 1 retries left.
+#27 95.47 [WARN] GET https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz error (Failed to fetch https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#27 95.47 Will retry in 10s. 1 retries left.
+#27 95.47 [WARN] GET https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz error (Failed to fetch https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#27 95.47 Will retry in 10s. 1 retries left.
+#27 95.47 [WARN] GET https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.15.tgz error (Failed to fetch https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.15.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#27 95.47 Will retry in 10s. 1 retries left.
+#27 95.98 [WARN] GET https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz error (Failed to fetch https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#27 95.98 Will retry in 10s. 1 retries left.
+#27 ...
+
+#25 [plugin-sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
+#25 95.48 [WARN] GET https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz error (Failed to fetch https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz: error decoding response body: request or response body error: error reading a body from connection: Connection timed out (os error 110)) — 1
+#25 95.48 Will retry in 10s. 1 retries left.
+#25 ...
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 106.0 Downloading simple-icons@16.35.0: 703.67 kB/6.51 MB
+#28 107.1 Downloading simple-icons@16.35.0: 965.81 kB/6.51 MB
+#28 108.2 Downloading simple-icons@16.35.0: 1.11 MB/6.51 MB
+#28 109.3 Downloading simple-icons@16.35.0: 1.29 MB/6.51 MB
+#28 110.5 Downloading simple-icons@16.35.0: 1.51 MB/6.51 MB
+#28 111.7 Downloading simple-icons@16.35.0: 1.68 MB/6.51 MB
+#28 112.8 Downloading simple-icons@16.35.0: 1.79 MB/6.51 MB
+#28 113.9 Downloading simple-icons@16.35.0: 1.92 MB/6.51 MB
+#28 115.2 Downloading simple-icons@16.35.0: 2.02 MB/6.51 MB
+#28 116.4 Downloading simple-icons@16.35.0: 2.21 MB/6.51 MB
+#28 117.4 Downloading simple-icons@16.35.0: 2.31 MB/6.51 MB
+#28 118.7 Downloading simple-icons@16.35.0: 2.49 MB/6.51 MB
+#28 119.9 Downloading simple-icons@16.35.0: 2.67 MB/6.51 MB
+#28 121.2 Downloading simple-icons@16.35.0: 2.87 MB/6.51 MB
+#28 122.3 Downloading simple-icons@16.35.0: 3.06 MB/6.51 MB
+#28 123.4 Downloading simple-icons@16.35.0: 3.23 MB/6.51 MB
+#28 ...
+
+#25 [plugin-sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
+#25 123.9 Progress: resolved 42, reused 41, downloaded 1, added 41
+#25 123.9 Packages: +42
+#25 123.9 ++++++++++++++++++++++++++++++++++++++++++
+#25 123.9 Progress: resolved 42, reused 41, downloaded 1, added 42, done
+#25 124.0 Done in 2m 3.1s using pnpm v12.15.0
+#25 DONE 124.4s
+
+#29 [plugin-sdk 3/4] COPY ./packages/plugin-sdk ./packages/plugin-sdk/
+#29 DONE 0.1s
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 124.4 Downloading simple-icons@16.35.0: 3.80 MB/6.51 MB
+#28 125.6 Downloading simple-icons@16.35.0: 4.41 MB/6.51 MB
+#28 ...
+
+#30 [plugin-sdk 4/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk build
+#30 0.578 $ node esbuild.js && tsc --emitDeclarationOnly && tsc-alias
+#30 DONE 1.2s
+
+#31 [server 1/5] COPY ./server/package.json ./server/package.json
+#31 DONE 0.2s
+
+#32 [plugins 1/8] COPY --from=ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24 /usr/local/bin/mise /usr/local/bin/mise
+#32 DONE 1.3s
+
+#33 [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+#33 0.877 Error: ERR_PNPM_OUTDATED_LOCKFILE
+#33 0.892 
+#33 0.892   × installing dependencies
+#33 0.892   ╰─▶ Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up
+#33 0.892       to date with package.json.
+#33 0.892       
+#33 0.892         Failure reason:
+#33 0.892         specifiers in the lockfile don't match specifiers in package.json:
+#33 0.892       * in importers["server"]:
+#33 0.892       * 3 dependencies were added: @aws-sdk/client-s3@^3.1189.0, @aws-sdk/lib-
+#33 0.892       storage@^3.1189.0, @aws-sdk/s3-request-presigner@^3.1189.0
+#33 0.892   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that
+#33 0.892         pnpm-lock.yaml reflects the current package.json, then re-run `pnpm
+#33 0.892         install --frozen-lockfile`.
+#33 0.892 
+#33 ERROR: process "/bin/sh -c pnpm --filter immich install --frozen-lockfile" did not complete successfully: exit code: 1
+
+#34 [plugins 2/8] COPY ./mise.toml ./mise.toml
+#34 DONE 0.2s
+
+#28 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#28 126.6 Downloading simple-icons@16.35.0: 4.70 MB/6.51 MB
+#28 CANCELED
+
+#35 [plugins 3/8] COPY ./mise.lock ./mise.lock
+#35 ...
+
+#27 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#27 124.2 Progress: resolved 353, reused 348, downloaded 1, added 348
+#27 CANCELED
+
+#35 [plugins 3/8] COPY ./mise.lock ./mise.lock
+#35 DONE 0.2s
+------
+ > [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile:
+0.892       
+0.892         Failure reason:
+0.892         specifiers in the lockfile don't match specifiers in package.json:
+0.892       * in importers["server"]:
+0.892       * 3 dependencies were added: @aws-sdk/client-s3@^3.1189.0, @aws-sdk/lib-
+0.892       storage@^3.1189.0, @aws-sdk/s3-request-presigner@^3.1189.0
+0.892   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that
+0.892         pnpm-lock.yaml reflects the current package.json, then re-run `pnpm
+0.892         install --frozen-lockfile`.
+0.892 
+------
+Dockerfile:35
+
+--------------------
+
+  33 |     
+
+  34 |     COPY ./server/package.json ./server/package.json
+
+  35 | >>> RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+
+  36 |     
+
+  37 |     COPY ./server ./server/
+
+--------------------
+
+failed to solve: process "/bin/sh -c pnpm --filter immich install --frozen-lockfile" did not complete successfully: exit code: 1
+
+== immich-server attempt 2
+ Image immich-server-custom:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 5.18kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4
+#3 DONE 0.1s
+
+#4 [internal] load metadata for ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be
+#4 DONE 0.1s
+
+#5 [internal] load metadata for ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184
+#5 DONE 0.1s
+
+#6 [internal] load metadata for ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d
+#6 DONE 0.1s
+
+#7 [internal] load metadata for ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#7 DONE 0.1s
+
+#8 [internal] load .dockerignore
+#8 transferring context: 429B done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 DONE 0.0s
+
+#10 FROM ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#10 resolve ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#10 ...
+
+#11 [stage-7  1/12] FROM ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d
+#11 resolve ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d 0.2s done
+#11 DONE 0.2s
+
+#12 [builder 1/4] FROM ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4
+#12 resolve ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4 0.2s done
+#12 DONE 0.2s
+
+#10 FROM ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#10 resolve ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24 0.1s done
+#10 DONE 0.2s
+
+#13 FROM ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be
+#13 resolve ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be 0.2s done
+#13 CACHED
+
+#14 FROM ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184
+#14 resolve ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184 0.2s done
+#14 CACHED
+
+#15 [stage-7  2/12] WORKDIR /usr/src/app
+#15 CACHED
+
+#9 [internal] load build context
+#9 transferring context: 122.14kB 0.1s done
+#9 DONE 0.1s
+
+#16 [sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk install --frozen-lockfile
+#16 CACHED
+
+#17 [builder 4/4] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
+#17 CACHED
+
+#18 [sdk 3/4] COPY ./packages/sdk ./packages/sdk/
+#18 CACHED
+
+#19 [sdk 4/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk build
+#19 CACHED
+
+#20 [builder 2/4] RUN npm install --global corepack@latest &&   corepack enable pnpm &&   pnpm config set store-dir "/buildcache/pnpm-store"
+#20 CACHED
+
+#21 [sdk 1/4] COPY ./packages/sdk/package.json ./packages/sdk/package.json
+#21 CACHED
+
+#22 [builder 3/4] WORKDIR /usr/src/app
+#22 CACHED
+
+#23 [web 1/5] COPY ./web/package.json ./web/package.json
+#23 CACHED
+
+#24 [cli 1/4] COPY ./packages/cli/package.json ./packages/cli/package.json
+#24 CACHED
+
+#25 [plugin-sdk 3/4] COPY ./packages/plugin-sdk ./packages/plugin-sdk/
+#25 CACHED
+
+#26 [plugin-sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
+#26 CACHED
+
+#27 [plugin-sdk 1/4] COPY ./packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
+#27 CACHED
+
+#28 [plugin-sdk 4/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk build
+#28 CACHED
+
+#29 [plugins 1/8] COPY --from=ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24 /usr/local/bin/mise /usr/local/bin/mise
+#29 CACHED
+
+#30 [plugins 2/8] COPY ./mise.toml ./mise.toml
+#30 CACHED
+
+#31 [server 1/5] COPY ./server/package.json ./server/package.json
+#31 CACHED
+
+#32 [plugins 3/8] COPY ./mise.lock ./mise.lock
+#32 CACHED
+
+#33 [plugins 4/8] COPY ./.mise ./.mise
+#33 DONE 0.3s
+
+#34 [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+#34 ...
+
+#35 [plugins 5/8] COPY ./packages/plugin-core/mise.toml ./packages/plugin-core/
+#35 DONE 0.2s
+
+#36 [plugins 6/8] RUN --mount=type=cache,id=mise-tools-linux/amd64,target=/buildcache/mise   mise install --locked
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'server' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'packages/cli' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'deployment' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'mobile' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'e2e' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'web' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'docs' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: '.github' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'machine-learning' does not exist
+#36 0.680 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'native' does not exist
+#36 0.688 [2mmise[0m [2mby @jdx[0m – installing 12 tools
+#36 ...
+
+#34 [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+#34 1.660 Error: ERR_PNPM_OUTDATED_LOCKFILE
+#34 1.662 
+#34 1.663   × installing dependencies
+#34 1.665   ╰─▶ Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up
+#34 1.665       to date with package.json.
+#34 1.665       
+#34 1.665         Failure reason:
+#34 1.665         specifiers in the lockfile don't match specifiers in package.json:
+#34 1.665       * in importers["server"]:
+#34 1.665       * 3 dependencies were added: @aws-sdk/client-s3@^3.1189.0, @aws-sdk/lib-
+#34 1.665       storage@^3.1189.0, @aws-sdk/s3-request-presigner@^3.1189.0
+#34 1.666   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that
+#34 1.666         pnpm-lock.yaml reflects the current package.json, then re-run `pnpm
+#34 1.666         install --frozen-lockfile`.
+#34 1.667 
+#34 ERROR: process "/bin/sh -c pnpm --filter immich install --frozen-lockfile" did not complete successfully: exit code: 1
+
+#37 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#37 1.510 ✓ Lockfile passes supply-chain policies (verified 7m ago)
+#37 1.511 Lockfile is up to date, resolution step is skipped
+#37 CANCELED
+
+#38 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#38 1.578 ✓ Lockfile passes supply-chain policies (verified 7m ago)
+#38 1.578 Lockfile is up to date, resolution step is skipped
+#38 CANCELED
+
+#36 [plugins 6/8] RUN --mount=type=cache,id=mise-tools-linux/amd64,target=/buildcache/mise   mise install --locked
+#36 CANCELED
+------
+ > [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile:
+1.665       
+1.665         Failure reason:
+1.665         specifiers in the lockfile don't match specifiers in package.json:
+1.665       * in importers["server"]:
+1.665       * 3 dependencies were added: @aws-sdk/client-s3@^3.1189.0, @aws-sdk/lib-
+1.665       storage@^3.1189.0, @aws-sdk/s3-request-presigner@^3.1189.0
+1.666   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that
+1.666         pnpm-lock.yaml reflects the current package.json, then re-run `pnpm
+1.666         install --frozen-lockfile`.
+1.667 
+------
+Dockerfile:35
+
+--------------------
+
+  33 |     
+
+  34 |     COPY ./server/package.json ./server/package.json
+
+  35 | >>> RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+
+  36 |     
+
+  37 |     COPY ./server ./server/
+
+--------------------
+
+failed to solve: process "/bin/sh -c pnpm --filter immich install --frozen-lockfile" did not complete successfully: exit code: 1
+
+== immich-server attempt 3
+ Image immich-server-custom:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 546B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 5.18kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184
+#3 DONE 0.1s
+
+#4 [internal] load metadata for ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be
+#4 DONE 0.1s
+
+#5 [internal] load metadata for ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4
+#5 DONE 0.1s
+
+#6 [internal] load metadata for ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d
+#6 DONE 0.1s
+
+#7 [internal] load metadata for ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#7 DONE 0.2s
+
+#8 [internal] load .dockerignore
+#8 transferring context: 429B done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 DONE 0.0s
+
+#10 FROM ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be
+#10 resolve ghcr.io/futo-org/backups/restic-proxy:v1.11.2@sha256:a88252d884d22a55749f45dd39a2458c6391ca3e4d3b0d9e0c2246786cf923be 0.1s done
+#10 CACHED
+
+#11 [builder 1/4] FROM ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4
+#11 resolve ghcr.io/immich-app/base-server-dev:202610291416@sha256:5f4f9f77059e1cd0182994419a19f4ee045c3fd48e611f5e77623ed63f7aa1e4 0.1s done
+#11 DONE 0.1s
+
+#12 FROM ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24
+#12 resolve ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24 0.2s done
+#12 DONE 0.2s
+
+#13 [stage-7  1/12] FROM ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d
+#13 resolve ghcr.io/immich-app/base-server-prod:202610291416@sha256:6211bec52cbccc19076889b0c39ef473a1a1d02ceb635ccd2e0ecb4683e5fd4d 0.2s done
+#13 DONE 0.2s
+
+#14 FROM ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184
+#14 resolve ghcr.io/futo-org/restic:0.19.1-futo.2@sha256:72a88670ee0bbb5485c74bd9a7fb3f36d46bf3f8e29c6d0886cd6039077a3184 0.1s done
+#14 CACHED
+
+#15 [stage-7  2/12] WORKDIR /usr/src/app
+#15 CACHED
+
+#9 [internal] load build context
+#9 transferring context: 122.14kB 0.2s done
+#9 DONE 0.2s
+
+#16 [sdk 4/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk build
+#16 CACHED
+
+#17 [builder 2/4] RUN npm install --global corepack@latest &&   corepack enable pnpm &&   pnpm config set store-dir "/buildcache/pnpm-store"
+#17 CACHED
+
+#18 [sdk 1/4] COPY ./packages/sdk/package.json ./packages/sdk/package.json
+#18 CACHED
+
+#19 [builder 3/4] WORKDIR /usr/src/app
+#19 CACHED
+
+#20 [sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/sdk install --frozen-lockfile
+#20 CACHED
+
+#21 [sdk 3/4] COPY ./packages/sdk ./packages/sdk/
+#21 CACHED
+
+#22 [builder 4/4] COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
+#22 CACHED
+
+#23 [web 1/5] COPY ./web/package.json ./web/package.json
+#23 CACHED
+
+#24 [cli 1/4] COPY ./packages/cli/package.json ./packages/cli/package.json
+#24 CACHED
+
+#25 [plugin-sdk 1/4] COPY ./packages/plugin-sdk/package.json ./packages/plugin-sdk/package.json
+#25 CACHED
+
+#26 [plugin-sdk 4/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk build
+#26 CACHED
+
+#27 [plugin-sdk 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/plugin-sdk install --frozen-lockfile
+#27 CACHED
+
+#28 [plugin-sdk 3/4] COPY ./packages/plugin-sdk ./packages/plugin-sdk/
+#28 CACHED
+
+#29 [server 1/5] COPY ./server/package.json ./server/package.json
+#29 CACHED
+
+#30 [plugins 2/8] COPY ./mise.toml ./mise.toml
+#30 CACHED
+
+#31 [plugins 3/8] COPY ./mise.lock ./mise.lock
+#31 CACHED
+
+#32 [plugins 1/8] COPY --from=ghcr.io/jdx/mise:2026.10.20@sha256:a3023a390ce9d79343741039d35a36aa41e4fe8198464bf8cc9ffd23ae081a24 /usr/local/bin/mise /usr/local/bin/mise
+#32 CACHED
+
+#33 [plugins 4/8] COPY ./.mise ./.mise
+#33 CACHED
+
+#34 [plugins 5/8] COPY ./packages/plugin-core/mise.toml ./packages/plugin-core/
+#34 CACHED
+
+#35 [plugins 6/8] RUN --mount=type=cache,id=mise-tools-linux/amd64,target=/buildcache/mise   mise install --locked
+#35 0.587 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'server' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'packages/cli' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'deployment' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'mobile' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'e2e' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'web' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'docs' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: '.github' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'machine-learning' does not exist
+#35 0.594 [33mmise[0m [33mWARN[0m  [monorepo].config_roots: 'native' does not exist
+#35 0.595 [2mmise[0m [2mby @jdx[0m – installing 12 tools
+#35 0.598 [2mmise[0m [38;5;11m⇢[0m node@24.22.1                                    2ms · already installed
+#35 0.598 [2mmise[0m [38;5;11m⇢[0m pnpm@12.15.0                                    0ms · already installed
+#35 0.599 [2mmise[0m [38;5;11m⇢[0m terragrunt@1.2.0                                0ms · already installed
+#35 0.599 [2mmise[0m [38;5;11m⇢[0m opentofu@1.13.2                                 0ms · already installed
+#35 0.599 [2mmise[0m [38;5;11m⇢[0m github:extism/cli@1.6.3                         0ms · already installed
+#35 0.600 [2mmise[0m [38;5;11m⇢[0m github:webassembly/binaryen@version_124         0ms · already installed
+#35 0.600 [2mmise[0m [38;5;11m⇢[0m github:extism/js-pdk@v1.7.0                     0ms · already installed
+#35 ...
+
+#36 [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+#36 1.448 Error: ERR_PNPM_OUTDATED_LOCKFILE
+#36 1.448 
+#36 1.448   × installing dependencies
+#36 1.448   ╰─▶ Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up
+#36 1.448       to date with package.json.
+#36 1.448       
+#36 1.448         Failure reason:
+#36 1.448         specifiers in the lockfile don't match specifiers in package.json:
+#36 1.448       * in importers["server"]:
+#36 1.448       * 3 dependencies were added: @aws-sdk/client-s3@^3.1189.0, @aws-sdk/lib-
+#36 1.448       storage@^3.1189.0, @aws-sdk/s3-request-presigner@^3.1189.0
+#36 1.448   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that
+#36 1.448         pnpm-lock.yaml reflects the current package.json, then re-run `pnpm
+#36 1.448         install --frozen-lockfile`.
+#36 1.448 
+#36 ERROR: process "/bin/sh -c pnpm --filter immich install --frozen-lockfile" did not complete successfully: exit code: 1
+
+#37 [web 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+#37 1.348 ✓ Lockfile passes supply-chain policies (verified 7m ago)
+#37 1.349 Lockfile is up to date, resolution step is skipped
+#37 CANCELED
+
+#38 [cli 2/4] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter @immich/cli install --frozen-lockfile
+#38 1.331 ✓ Lockfile passes supply-chain policies (verified 7m ago)
+#38 1.331 Lockfile is up to date, resolution step is skipped
+#38 2.474 Progress: resolved 349, reused 349, downloaded 0, added 349
+#38 CANCELED
+
+#35 [plugins 6/8] RUN --mount=type=cache,id=mise-tools-linux/amd64,target=/buildcache/mise   mise install --locked
+#35 CANCELED
+------
+ > [server 2/5] RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile:
+1.448       
+1.448         Failure reason:
+1.448         specifiers in the lockfile don't match specifiers in package.json:
+1.448       * in importers["server"]:
+1.448       * 3 dependencies were added: @aws-sdk/client-s3@^3.1189.0, @aws-sdk/lib-
+1.448       storage@^3.1189.0, @aws-sdk/s3-request-presigner@^3.1189.0
+1.448   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that
+1.448         pnpm-lock.yaml reflects the current package.json, then re-run `pnpm
+1.448         install --frozen-lockfile`.
+1.448 
+------
+Dockerfile:35
+
+--------------------
+
+  33 |     
+
+  34 |     COPY ./server/package.json ./server/package.json
+
+  35 | >>> RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich install --frozen-lockfile
+
+  36 |     
+
+  37 |     COPY ./server ./server/
+
+--------------------
+
+failed to solve: process "/bin/sh -c pnpm --filter immich install --frozen-lockfile" did not complete successfully: exit code: 1
+

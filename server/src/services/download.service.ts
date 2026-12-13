@@ -14,6 +14,7 @@ import { BaseService } from 'src/services/base.service.js';
 import { HumanReadableSize } from 'src/utils/bytes.js';
 import { getFileNameWithoutExtension, getFilenameExtension } from 'src/utils/file.js';
 import { getPreferences } from 'src/utils/preferences.js';
+import { ensureLocal } from 'src/utils/remote-file.js';
 
 @Injectable()
 export class DownloadService extends BaseService {
@@ -115,6 +116,7 @@ export class DownloadService extends BaseService {
       }
 
       let realpath = editedPath || originalPath;
+      await ensureLocal(realpath);
 
       try {
         realpath = await this.storageRepository.realpath(realpath);

@@ -3,6 +3,7 @@ import { BinaryField, DefaultReadTaskOptions, ExifTool, ReadTaskOptions, Tags } 
 import geotz from 'geo-tz';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { mimeTypes } from 'src/utils/mime-types.js';
+import { ensureLocal } from 'src/utils/remote-file.js';
 
 interface ExifDuration {
   Value: number;
@@ -126,7 +127,8 @@ export class MetadataRepository {
     await this.exiftool.end();
   }
 
-  readTags(path: string): Promise<ImmichTags> {
+  async readTags(path: string): Promise<ImmichTags> {
+    await ensureLocal(path);
     const options: ReadTaskOptions | undefined = mimeTypes.isVideo(path) ? { readArgs: ['-ee'] } : undefined;
 
     return this.exiftool.read(path, options).catch((error) => {
@@ -135,11 +137,13 @@ export class MetadataRepository {
     }) as Promise<ImmichTags>;
   }
 
-  extractBinaryTag(path: string, tagName: string): Promise<Buffer> {
+  async extractBinaryTag(path: string, tagName: string): Promise<Buffer> {
+    await ensureLocal(path);
     return this.exiftool.extractBinaryTagToBuffer(tagName, path);
   }
 
   async writeTags(path: string, tags: Partial<Tags>): Promise<void> {
+    await ensureLocal(path);
     // If exiftool assigns a field with ^= instead of =, empty values will be written too.
     // Since exiftool-vendored doesn't support an option for this, we append the ^ to the name of the tag instead.
     // https://exiftool.org/exiftool_pod.html#:~:text=is%20used%20to%20write%20an%20empty%20string

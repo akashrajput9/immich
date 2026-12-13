@@ -281,6 +281,13 @@ export class JobRepository {
       case JobName.DatabaseBackup: {
         return { deduplication: { id: JobName.DatabaseBackup } };
       }
+      case JobName.RemoteStorageSync: {
+        return { deduplication: { id: JobName.RemoteStorageSync } };
+      }
+      case JobName.RemoteStorageUpload:
+      case JobName.RemoteStorageEvict: {
+        return { deduplication: { id: `${item.name}:${item.data.path}` } };
+      }
       default: {
         return null;
       }

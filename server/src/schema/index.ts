@@ -75,6 +75,7 @@ import { PersonUserTable } from 'src/schema/tables/person-user.table.js';
 import { PersonTable } from 'src/schema/tables/person.table.js';
 import { PluginMethodTable } from 'src/schema/tables/plugin-method.table.js';
 import { PluginTable } from 'src/schema/tables/plugin.table.js';
+import { RemoteFileTable } from 'src/schema/tables/remote-file.table.js';
 import { SessionTable } from 'src/schema/tables/session.table.js';
 import { SharedLinkAssetTable } from 'src/schema/tables/shared-link-asset.table.js';
 import { SharedLinkTable } from 'src/schema/tables/shared-link.table.js';
@@ -137,6 +138,7 @@ export class ImmichDatabase {
     MemoryAssetTable,
     MemoryAssetAuditTable,
     MoveTable,
+    RemoteFileTable,
     NaturalEarthCountriesTable,
     NotificationTable,
     OcrSearchTable,
@@ -262,6 +264,7 @@ export interface DB {
   notification: NotificationTable;
 
   move_history: MoveTable;
+  remote_file: RemoteFileTable;
 
   naturalearth_countries: NaturalEarthCountriesTable;
 

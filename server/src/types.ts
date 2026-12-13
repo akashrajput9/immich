@@ -252,6 +252,12 @@ export interface ILibraryBulkIdsJob {
   totalAssets: number;
 }
 
+export interface IRemoteFileJob {
+  assetId: string;
+  path: string;
+  kind: 'original' | 'encoded_video';
+}
+
 export interface IDeleteFilesJob extends IBaseJob {
   files: Array<string | null | undefined>;
 }
@@ -402,6 +408,11 @@ export type JobItem =
 
   // Filesystem
   | { name: JobName.FileDelete; data: IDeleteFilesJob }
+
+  // Remote (S3) storage tiering
+  | { name: JobName.RemoteStorageSync; data?: IBaseJob }
+  | { name: JobName.RemoteStorageUpload; data: IRemoteFileJob }
+  | { name: JobName.RemoteStorageEvict; data: IRemoteFileJob }
 
   // Cleanup
   | { name: JobName.SessionCleanup; data?: IBaseJob }

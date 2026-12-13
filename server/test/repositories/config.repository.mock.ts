@@ -88,6 +88,18 @@ export const envData: EnvData = {
     ignoreMountCheckErrors: false,
   },
 
+  remoteStorage: {
+    enabled: false,
+    region: 'us-east-1',
+    bucket: '',
+    accessKeyId: '',
+    secretAccessKey: '',
+    prefix: 'immich',
+    localRetentionDays: 30,
+    presignTtlSeconds: 3600,
+    forcePathStyle: false,
+  },
+
   telemetry: {
     apiPort: 8081,
     microservicesPort: 8082,

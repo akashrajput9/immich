@@ -13,6 +13,7 @@ import {
   SystemMetadataKey,
 } from 'src/enum.js';
 import { BaseService } from 'src/services/base.service.js';
+import { RemoteStorageService } from 'src/services/remote-storage.service.js';
 import type { JobOf, SystemFlags } from 'src/types.js';
 import { ImmichStartupError } from 'src/utils/misc.js';
 import { detectMediaLocation } from 'src/utils/storage.js';
@@ -133,6 +134,12 @@ export class StorageService extends BaseService {
         this.logger.warn('Unable to remove file from disk', error);
       }
     }
+
+    // also remove the bucket copies (thumbnails are never uploaded, skip them)
+    const thumbs = StorageCore.getBaseFolder(StorageFolder.Thumbnails);
+    await RemoteStorageService.deleteForPaths(
+      files.filter((file): file is string => !!file && !file.startsWith(thumbs)),
+    );
 
     return JobStatus.Success;
   }
