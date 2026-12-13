@@ -31,6 +31,7 @@ import { PasskeyService } from 'src/services/passkey.service.js';
 import { PersonService } from 'src/services/person.service.js';
 import { PluginService } from 'src/services/plugin.service.js';
 import { QueueService } from 'src/services/queue.service.js';
+import { RemoteStorageService } from 'src/services/remote-storage.service.js';
 import { SearchService } from 'src/services/search.service.js';
 import { ServerService } from 'src/services/server.service.js';
 import { SessionService } from 'src/services/session.service.js';
@@ -66,6 +67,7 @@ export const services = [
   AuthAdminService,
   CliService,
   DatabaseBackupService,
+  RemoteStorageService,
   DatabaseService,
   DownloadService,
   DuplicateService,

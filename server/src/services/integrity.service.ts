@@ -25,6 +25,7 @@ import {
 } from 'src/enum.js';
 import type { ArgOf } from 'src/repositories/event.repository.js';
 import { BaseService } from 'src/services/base.service.js';
+import { RemoteStorageService } from 'src/services/remote-storage.service.js';
 import type {
   IIntegrityDeleteReportTypeJob,
   IIntegrityDeleteReportsJob,
@@ -406,7 +407,8 @@ export class IntegrityService extends BaseService {
           await this.storageRepository.stat(item.path);
           return { ...item, exists: true };
         } catch {
-          return { ...item, exists: false };
+          // files evicted to the remote bucket are intentionally absent from local disk
+          return { ...item, exists: await RemoteStorageService.hasRemoteCopy(item.path) };
         }
       }),
     );

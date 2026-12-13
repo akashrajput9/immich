@@ -912,6 +912,11 @@ export enum JobName {
   FacialRecognition = 'FacialRecognition',
 
   FileDelete = 'FileDelete',
+
+  RemoteStorageSync = 'RemoteStorageSync',
+  RemoteStorageUpload = 'RemoteStorageUpload',
+  RemoteStorageEvict = 'RemoteStorageEvict',
+
   FileMigrationQueueAll = 'FileMigrationQueueAll',
 
   LibraryDeleteCheck = 'LibraryDeleteCheck',

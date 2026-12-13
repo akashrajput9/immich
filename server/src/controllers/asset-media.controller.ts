@@ -36,6 +36,7 @@ import { Auth, Authenticated, FileResponse } from 'src/middleware/auth.guard.js'
 import { FileUploadInterceptor, getFiles } from 'src/middleware/file-upload.interceptor.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { AssetMediaService } from 'src/services/asset-media.service.js';
+import { RemoteStorageService } from 'src/services/remote-storage.service.js';
 import type { UploadFiles } from 'src/types.js';
 import { ImmichFileResponse, sendFile } from 'src/utils/file.js';
 import { FileNotEmptyValidator, UUIDParamDto } from 'src/validation.js';
@@ -46,7 +47,15 @@ export class AssetMediaController {
   constructor(
     private logger: LoggingRepository,
     private service: AssetMediaService,
+    private remoteStorage: RemoteStorageService,
   ) {}
+
+  /** Authorization has already happened in the service; swap to a bucket URL if the file is no longer local. */
+  private async withRemote(promise: Promise<ImmichFileResponse>): Promise<ImmichFileResponse> {
+    const file = await promise;
+    const redirectUrl = await this.remoteStorage.getRedirectUrl(file);
+    return redirectUrl ? new ImmichFileResponse({ ...file, redirectUrl }) : file;
+  }
 
   @Post()
   @Authenticated({ permission: Permission.AssetUpload, sharedLink: true })
@@ -104,7 +113,7 @@ export class AssetMediaController {
     @Res() res: Response,
     @Next() next: NextFunction,
   ) {
-    await sendFile(res, next, () => this.service.downloadOriginal(auth, id, dto), this.logger);
+    await sendFile(res, next, () => this.withRemote(this.service.downloadOriginal(auth, id, dto)), this.logger);
   }
 
   @Get(':id/thumbnail')
@@ -174,7 +183,7 @@ export class AssetMediaController {
     @Res() res: Response,
     @Next() next: NextFunction,
   ) {
-    await sendFile(res, next, () => this.service.playbackVideo(auth, id), this.logger);
+    await sendFile(res, next, () => this.withRemote(this.service.playbackVideo(auth, id)), this.logger);
   }
 
   @Post('bulk-upload-check')

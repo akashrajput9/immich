@@ -29,6 +29,8 @@ export class ImmichFileResponse {
   public readonly contentType!: string;
   public readonly cacheControl!: CacheControl;
   public readonly fileName?: string;
+  /** Short-lived presigned URL; when set the client is redirected instead of the file being streamed. */
+  public readonly redirectUrl?: string;
 
   constructor(response: ImmichFileResponse) {
     Object.assign(this, response);
@@ -56,6 +58,13 @@ export const sendFile = async (
 
   try {
     const file = await handler();
+
+    if (file.redirectUrl) {
+      // 307 keeps the method and lets the client issue Range requests straight against the bucket
+      res.header('Cache-Control', 'private, max-age=300, no-transform');
+      res.redirect(307, file.redirectUrl);
+      return;
+    }
 
     await access(file.path, constants.R_OK);
 

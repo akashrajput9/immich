@@ -12,13 +12,13 @@
     "helmet.json"
   ],
   "scripts": {
-    "build": "nest build",
+    "build": "node init && nest build",
     "format": "prettier --cache --check .",
     "format:fix": "prettier --cache --write --list-different .",
-    "start": "pnpm run start:dev",
+    "start": "node init && pnpm run start:dev",
     "nest": "nest",
-    "start:dev": "nest start --watch --",
-    "start:debug": "nest start --debug 0.0.0.0:9230 --watch --",
+    "start:dev": "node init && nest start --watch --",
+    "start:debug": "node init && nest start --debug 0.0.0.0:9230 --watch --",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" --max-warnings 0",
     "lint:fix": "pnpm run lint --fix",
     "check": "tsc --noEmit",
@@ -39,6 +39,9 @@
     "email:dev": "email dev -p 3050 --dir src/emails"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/lib-storage": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@extism/extism": "2.0.0-rc13",
     "@futo-org/backups-orchestrator-api": "1.18.1",
     "@immich/plugin-sdk": "workspace:*",

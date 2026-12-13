@@ -38,6 +38,7 @@ import type {
   VideoPacketInfo,
 } from 'src/types.js';
 import { handlePromiseError } from 'src/utils/misc.js';
+import { ensureLocal } from 'src/utils/remote-file.js';
 import { createAffineMatrix } from 'src/utils/transform.js';
 
 const probe = (input: string, options: string[]): Promise<FfprobeData> =>
@@ -78,6 +79,7 @@ export class MediaRepository {
   @returns ExtractResult if succeeded, or null if failed
   */
   async extract(input: string): Promise<ExtractResult | null> {
+    await ensureLocal(input);
     for (const { tag, format } of [
       { tag: 'JpgFromRaw2', format: RawExtractedFormat.Jpeg },
       { tag: 'JpgFromRaw', format: RawExtractedFormat.Jpeg },
@@ -134,6 +136,7 @@ export class MediaRepository {
   }
 
   async copyTagGroup(tagGroup: string, source: string, target: string): Promise<boolean> {
+    await ensureLocal(source);
     try {
       await exiftool.write(
         target,
@@ -151,6 +154,7 @@ export class MediaRepository {
   }
 
   async decodeImage(input: string | Buffer, options: DecodeToBufferOptions): Promise<Bitmap> {
+    await ensureLocal(input);
     const decoded = await this.getImageDecodingPipeline(input, options).raw().toBuffer({ resolveWithObject: true });
     return await this.transform(decoded, options);
   }
@@ -254,6 +258,7 @@ export class MediaRepository {
   }
 
   async probe(input: string, options?: ProbeOptions): Promise<VideoInfo> {
+    await ensureLocal(input);
     const results = await probe(input, options?.countFrames ? ['-count_packets'] : []); // gets frame count quickly: https://stackoverflow.com/a/28376817
     return {
       format: {
@@ -308,7 +313,8 @@ export class MediaRepository {
   Needed for accurate segments, especially when remuxing, seeking and/or VFR is involved.
   Scanning packets for keyframes in JS is much faster than -skip_frame nokey since it avoids decoding the video.
   */
-  probePackets(input: string, streamIndex: number): Promise<VideoPacketInfo | null> {
+  async probePackets(input: string, streamIndex: number): Promise<VideoPacketInfo | null> {
+    await ensureLocal(input);
     const ffprobe = spawn(
       'ffprobe',
       [
@@ -395,7 +401,8 @@ export class MediaRepository {
     });
   }
 
-  transcode(input: string, output: string | Writable, options: TranscodeCommand): Promise<void> {
+  async transcode(input: string, output: string | Writable, options: TranscodeCommand): Promise<void> {
+    await ensureLocal(input);
     if (!options.twoPass) {
       return new Promise((resolve, reject) => {
         this.configureFfmpegCall(input, output, options)
@@ -434,6 +441,7 @@ export class MediaRepository {
   }
 
   async getImageMetadata(input: string | Buffer): Promise<ImageDimensions & { isTransparent: boolean }> {
+    await ensureLocal(input);
     const { width = 0, height = 0, hasAlpha = false } = await sharp(input, { unlimited: true }).metadata();
     return { width, height, isTransparent: hasAlpha };
   }
